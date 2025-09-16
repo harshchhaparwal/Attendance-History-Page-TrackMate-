@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance History - PresencePro</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="attendance-style.css">
+    
+    <!-- Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Stats Cards -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" stroke-width="2"/>
+                            <line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" stroke-width="2"/>
+                            <line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="stat-label">Total Days</div>
+                </div>
+                <div class="stat-number">22</div>
+            </div>
+
+            <div class="stat-card present">
+                <div class="stat-header">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="stat-label">Present</div>
+                </div>
+                <div class="stat-number">18</div>
+            </div>
+
+            <div class="stat-card absent">
+                <div class="stat-header">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                            <path d="m15 9-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="m9 9 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-label">Absent</div>
+                </div>
+                <div class="stat-number">4</div>
+            </div>
+        </div>
+
+        <!-- Header with Filters -->
+        <div class="header-filters-container">
+            <h1>Attendance History</h1>
+            <div class="filters-right">
+                <select class="filter-dropdown" id="subjectFilter">
+                    <option value="all">All Subjects</option>
+                    <option value="computer-graphics">Computer Graphics</option>
+                    <option value="python-programming">Python Programming</option>
+                    <option value="mysql">MySQL</option>
+                    <option value="cloud-computing">Cloud Computing</option>
+                    <option value="english">English</option>
+                    <option value="web-technology">Web Technology</option>
+                </select>
+                <select class="filter-dropdown" id="monthFilter">
+                    <option value="march2024">March 2024</option>
+                    <option value="feb2024">February 2024</option>
+                    <option value="jan2024">January 2024</option>
+                    <option value="dec2023">December 2023</option>
+                </select>
+                <select class="filter-dropdown" id="statusFilter">
+                    <option value="all">All</option>
+                    <option value="present">Present</option>
+                    <option value="absent">Absent</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Attendance Table -->
+        <div class="table-container">
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Day</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTableBody">
+                    <tr data-status="present" data-subject="computer-graphics" data-month="march2024">
+                        <td>15 Mar</td>
+                        <td>Friday</td>
+                        <td>Computer Graphics</td>
+                        <td><span class="status-badge present">Present</span></td>
+                        <td>09:15 AM</td>
+                    </tr>
+                    <tr data-status="present" data-subject="python-programming" data-month="march2024">
+                        <td>14 Mar</td>
+                        <td>Thursday</td>
+                        <td>Python Programming</td>
+                        <td><span class="status-badge present">Present</span></td>
+                        <td>09:08 AM</td>
+                    </tr>
+                    <tr data-status="absent" data-subject="mysql" data-month="march2024">
+                        <td>13 Mar</td>
+                        <td>Wednesday</td>
+                        <td>MySQL</td>
+                        <td><span class="status-badge absent">Absent</span></td>
+                        <td>-</td>
+                    </tr>
+                    <tr data-status="present" data-subject="cloud-computing" data-month="march2024">
+                        <td>12 Mar</td>
+                        <td>Tuesday</td>
+                        <td>Cloud Computing</td>
+                        <td><span class="status-badge present">Present</span></td>
+                        <td>09:12 AM</td>
+                    </tr>
+                    <tr data-status="absent" data-subject="english" data-month="march2024">
+                        <td>11 Mar</td>
+                        <td>Monday</td>
+                        <td>English</td>
+                        <td><span class="status-badge absent">Absent</span></td>
+                        <td>-</td>
+                    </tr>
+                    <tr data-status="present" data-subject="computer-graphics" data-month="march2024">
+                        <td>08 Mar</td>
+                        <td>Friday</td>
+                        <td>Computer Graphics</td>
+                        <td><span class="status-badge present">Present</span></td>
+                        <td>09:05 AM</td>
+                    </tr>
+                    <tr data-status="present" data-subject="python-programming" data-month="march2024">
+                        <td>07 Mar</td>
+                        <td>Thursday</td>
+                        <td>Python Programming</td>
+                        <td><span class="status-badge present">Present</span></td>
+                        <td>09:18 AM</td>
+                    </tr>
+                    <tr data-status="present" data-subject="mysql" data-month="march2024">
+                        <td>06 Mar</td>
+                        <td>Wednesday</td>
+                        <td>MySQL</td>
+                        <td><span class="status-badge present">Present</span></td>
+                        <td>09:10 AM</td>
+                    </tr>
+                    <tr data-status="present" data-subject="web-technology" data-month="march2024">
+                        <td>05 Mar</td>
+                        <td>Tuesday</td>
+                        <td>Web Technology</td>
+                        <td><span class="status-badge present">Present</span></td>
+                        <td>09:03 AM</td>
+                    </tr>
+                    <tr data-status="present" data-subject="english" data-month="march2024">
+                        <td>04 Mar</td>
+                        <td>Monday</td>
+                        <td>English</td>
+                        <td><span class="status-badge present">Present</span></td>
+                        <td>09:07 AM</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Records Info and Export Section -->
+        <div class="records-export-section">
+            <div class="records-info">
+                <span>Showing 10 of 10 records</span>
+            </div>
+            <div class="export-buttons">
+                <button class="export-btn pdf-btn" onclick="exportToPDF()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="10,9 9,9 8,9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Export PDF
+                </button>
+                <button class="export-btn excel-btn" onclick="exportToExcel()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="10,9 9,9 8,9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Export Excel
+                </button>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="analytics-section">
+            <div class="analytics-card">
+                <h3>Attendance Trend</h3>
+                <div class="trend-item">
+                    <div class="trend-info">
+                        <span class="trend-month">January 2024</span>
+                        <span class="trend-days">18/19 days</span>
+                    </div>
+                    <div class="trend-percentage">94.2%</div>
+                    <div class="trend-bar">
+                        <div class="trend-fill" style="width: 94.2%;"></div>
+                    </div>
+                </div>
+                <div class="trend-item">
+                    <div class="trend-info">
+                        <span class="trend-month">February 2024</span>
+                        <span class="trend-days">22/24 days</span>
+                    </div>
+                    <div class="trend-percentage">91.7%</div>
+                    <div class="trend-bar">
+                        <div class="trend-fill" style="width: 91.7%;"></div>
+                    </div>
+                </div>
+                <div class="trend-item">
+                    <div class="trend-info">
+                        <span class="trend-month">March 2024</span>
+                        <span class="trend-days">18/21 days</span>
+                    </div>
+                    <div class="trend-percentage">85.7%</div>
+                    <div class="trend-bar">
+                        <div class="trend-fill" style="width: 85.7%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Subject-wise Attendance</h3>
+                <div class="subject-item">
+                    <div class="subject-info">
+                        <span class="subject-name">Computer Graphics</span>
+                        <span class="subject-ratio">19/20</span>
+                    </div>
+                    <div class="subject-percentage">95%</div>
+                    <div class="subject-bar">
+                        <div class="subject-fill" style="width: 95%;"></div>
+                    </div>
+                </div>
+                <div class="subject-item">
+                    <div class="subject-info">
+                        <span class="subject-name">Python Programming</span>
+                        <span class="subject-ratio">17/19</span>
+                    </div>
+                    <div class="subject-percentage">89%</div>
+                    <div class="subject-bar">
+                        <div class="subject-fill" style="width: 89%;"></div>
+                    </div>
+                </div>
+                <div class="subject-item">
+                    <div class="subject-info">
+                        <span class="subject-name">MySQL</span>
+                        <span class="subject-ratio">17/20</span>
+                    </div>
+                    <div class="subject-percentage">85%</div>
+                    <div class="subject-bar">
+                        <div class="subject-fill" style="width: 85%;"></div>
+                    </div>
+                </div>
+                <div class="subject-item">
+                    <div class="subject-info">
+                        <span class="subject-name">Cloud Computing</span>
+                        <span class="subject-ratio">14/17</span>
+                    </div>
+                    <div class="subject-percentage">82%</div>
+                    <div class="subject-bar">
+                        <div class="subject-fill" style="width: 82%;"></div>
+                    </div>
+                </div>
+                <div class="subject-item">
+                    <div class="subject-info">
+                        <span class="subject-name">English</span>
+                        <span class="subject-ratio">14/18</span>
+                    </div>
+                    <div class="subject-percentage">78%</div>
+                    <div class="subject-bar">
+                        <div class="subject-fill" style="width: 78%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const subjectFilter = document.getElementById('subjectFilter');
+            const monthFilter = document.getElementById('monthFilter');
+            const statusFilter = document.getElementById('statusFilter');
+            const tableRows = document.querySelectorAll('#attendanceTableBody tr');
+            const recordsInfo = document.querySelector('.records-info');
+            
+            let currentFilters = {
+                subject: 'all',
+                month: 'march2024',
+                status: 'all'
+            };
+            
+            function updateRecordsCount() {
+                const visibleRows = document.querySelectorAll('#attendanceTableBody tr:not([style*="display: none"])');
+                recordsInfo.textContent = `Showing ${visibleRows.length} of ${tableRows.length} records`;
+            }
+            
+            function applyFilters() {
+                tableRows.forEach(row => {
+                    const rowSubject = row.getAttribute('data-subject');
+                    const rowMonth = row.getAttribute('data-month');
+                    const rowStatus = row.getAttribute('data-status');
+                    
+                    const subjectMatch = currentFilters.subject === 'all' || rowSubject === currentFilters.subject;
+                    const monthMatch = currentFilters.month === 'all' || rowMonth === currentFilters.month;
+                    const statusMatch = currentFilters.status === 'all' || rowStatus === currentFilters.status;
+                    
+                    if (subjectMatch && monthMatch && statusMatch) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+                
+                updateRecordsCount();
+            }
+            
+            // Subject filter
+            subjectFilter.addEventListener('change', function() {
+                currentFilters.subject = this.value;
+                applyFilters();
+                console.log('Subject filter changed to:', this.value);
+            });
+            
+            // Month filter
+            monthFilter.addEventListener('change', function() {
+                currentFilters.month = this.value;
+                applyFilters();
+                console.log('Month filter changed to:', this.value);
+            });
+            
+            // Status filter
+            statusFilter.addEventListener('change', function() {
+                currentFilters.status = this.value;
+                applyFilters();
+                console.log('Status filter changed to:', this.value);
+            });
+            
+            // Initial count
+            updateRecordsCount();
+        });
+        
+        // Export Functions
+        function getVisibleTableData() {
+            const visibleRows = document.querySelectorAll('#attendanceTableBody tr:not([style*="display: none"])');
+            const data = [];
+            
+            visibleRows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const rowData = {
+                    date: cells[0].textContent.trim(),
+                    day: cells[1].textContent.trim(),
+                    subject: cells[2].textContent.trim(),
+                    status: cells[3].textContent.trim(),
+                    time: cells[4].textContent.trim()
+                };
+                data.push(rowData);
+            });
+            
+            return data;
+        }
+        
+        function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add title
+            doc.setFontSize(18);
+            doc.setTextColor(44, 62, 80);
+            doc.text('Attendance History Report', 20, 20);
+            
+            // Add generation date
+            doc.setFontSize(10);
+            doc.setTextColor(127, 140, 141);
+            doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 20, 30);
+            
+            // Get visible table data
+            const tableData = getVisibleTableData();
+            
+            // Add summary
+            const totalRecords = tableData.length;
+            const presentCount = tableData.filter(row => row.status === 'Present').length;
+            const absentCount = tableData.filter(row => row.status === 'Absent').length;
+            
+            doc.setFontSize(12);
+            doc.setTextColor(44, 62, 80);
+            doc.text(`Total Records: ${totalRecords}`, 20, 45);
+            doc.text(`Present: ${presentCount}`, 20, 55);
+            doc.text(`Absent: ${absentCount}`, 20, 65);
+            
+            // Prepare table data for jsPDF AutoTable
+            const tableHeaders = ['Date', 'Day', 'Subject', 'Status', 'Time'];
+            const tableRows = tableData.map(row => [
+                row.date,
+                row.day,
+                row.subject,
+                row.status,
+                row.time
+            ]);
+            
+            // Add table
+            doc.autoTable({
+                head: [tableHeaders],
+                body: tableRows,
+                startY: 75,
+                styles: {
+                    fontSize: 10,
+                    cellPadding: 5
+                },
+                headStyles: {
+                    fillColor: [100, 149, 237],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold'
+                },
+                alternateRowStyles: {
+                    fillColor: [248, 250, 255]
+                }
+            });
+            
+            // Save the PDF
+            doc.save('attendance-history.pdf');
+        }
+        
+        function exportToExcel() {
+            const tableData = getVisibleTableData();
+            
+            // Create workbook and worksheet
+            const wb = XLSX.utils.book_new();
+            
+            // Prepare data for Excel
+            const excelData = tableData.map(row => ({
+                'Date': row.date,
+                'Day': row.day,
+                'Subject': row.subject,
+                'Status': row.status,
+                'Time': row.time
+            }));
+            
+            // Add summary data
+            const totalRecords = tableData.length;
+            const presentCount = tableData.filter(row => row.status === 'Present').length;
+            const absentCount = tableData.filter(row => row.status === 'Absent').length;
+            
+            const summaryData = [
+                { 'Date': '', 'Day': '', 'Subject': '', 'Status': '', 'Time': '' },
+                { 'Date': 'SUMMARY', 'Day': '', 'Subject': '', 'Status': '', 'Time': '' },
+                { 'Date': 'Total Records:', 'Day': totalRecords, 'Subject': '', 'Status': '', 'Time': '' },
+                { 'Date': 'Present:', 'Day': presentCount, 'Subject': '', 'Status': '', 'Time': '' },
+                { 'Date': 'Absent:', 'Day': absentCount, 'Subject': '', 'Status': '', 'Time': '' },
+                { 'Date': 'Generated on:', 'Day': new Date().toLocaleDateString(), 'Subject': '', 'Status': '', 'Time': '' }
+            ];
+            
+            // Combine data
+            const finalData = [...excelData, ...summaryData];
+            
+            // Create worksheet
+            const ws = XLSX.utils.json_to_sheet(finalData);
+            
+            // Set column widths
+            ws['!cols'] = [
+                { wch: 12 }, // Date
+                { wch: 12 }, // Day
+                { wch: 20 }, // Subject
+                { wch: 12 }, // Status
+                { wch: 12 }  // Time
+            ];
+            
+            // Add worksheet to workbook
+            XLSX.utils.book_append_sheet(wb, ws, 'Attendance History');
+            
+            // Save the Excel file
+            XLSX.writeFile(wb, 'attendance-history.xlsx');
+        }
+    </script>
+</body>
+</html>
